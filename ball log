@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐍 ボールパイソン ケアログ</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@300;400;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2230;
+    --border: #2a3445;
+    --accent: #4ade80;
+    --accent2: #f59e0b;
+    --accent3: #60a5fa;
+    --danger: #f87171;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #4b5563;
+    --shed: #a78bfa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 20% 20%, rgba(74,222,128,0.04) 0%, transparent 50%),
+                      radial-gradient(circle at 80% 80%, rgba(96,165,250,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .snake-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #1a3d2b, #2d6a4f);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: 0 0 20px rgba(74,222,128,0.2);
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  header h1 span { color: var(--accent); }
+  header p { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* SNAKE SELECTOR */
+  .snake-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .snake-chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+
+  .snake-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(74,222,128,0.08);
+  }
+
+  .snake-chip:hover:not(.active) { border-color: var(--text3); color: var(--text); }
+
+  .add-snake-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1.5px dashed var(--border);
+    background: transparent;
+    color: var(--text3);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-snake-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover { transform: translateY(-2px); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.green::before { background: var(--accent); }
+  .stat-card.amber::before { background: var(--accent2); }
+  .stat-card.blue::before { background: var(--accent3); }
+  .stat-card.purple::before { background: var(--shed); }
+
+  .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .stat-value { font-size: 24px; font-weight: 900; font-family: 'DM Mono', monospace; }
+  .stat-card.green .stat-value { color: var(--accent); }
+  .stat-card.amber .stat-value { color: var(--accent2); }
+  .stat-card.blue .stat-value { color: var(--accent3); }
+  .stat-card.purple .stat-value { color: var(--shed); }
+  .stat-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab.active {
+    background: var(--surface2);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* FORM */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row.single { grid-template-columns: 1fr; }
+
+  .field label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; font-weight: 700; }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 72px; }
+
+  select option { background: var(--surface2); }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0d1117;
+  }
+
+  .btn-primary:hover { background: #22c55e; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: var(--text2); }
+
+  /* RECORDS LIST */
+  .records-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .record-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .record-item:hover { border-color: var(--text3); }
+
+  .record-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-feed { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .dot-refused { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  .dot-shed { background: var(--shed); box-shadow: 0 0 8px var(--shed); }
+  .dot-weight { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+  .dot-health { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+  .record-main { flex: 1; }
+  .record-title { font-size: 14px; font-weight: 700; }
+  .record-detail { font-size: 12px; color: var(--text2); margin-top: 3px; font-family: 'DM Mono', monospace; }
+
+  .record-date {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'DM Mono', monospace;
+    text-align: right;
+  }
+
+  .record-delete {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .record-delete:hover { color: var(--danger); }
+
+  /* WEIGHT CHART */
+  .chart-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .chart-area h3 { font-size: 13px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; font-weight: 700; }
+
+  canvas { width: 100% !important; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 400px;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal h3 { font-size: 18px; font-weight: 900; margin-bottom: 20px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .badge-green { background: rgba(74,222,128,0.15); color: var(--accent); }
+  .badge-red { background: rgba(248,113,113,0.15); color: var(--danger); }
+  .badge-purple { background: rgba(167,139,250,0.15); color: var(--shed); }
+  .badge-blue { background: rgba(96,165,250,0.15); color: var(--accent3); }
+  .badge-amber { background: rgba(245,158,11,0.15); color: var(--accent2); }
+
+  /* PROFILE CARD */
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    position: relative;
+  }
+
+  .profile-avatar {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, #1a3d2b, #2d6a4f);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    flex-shrink: 0;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 2px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .profile-avatar:hover { border-color: var(--accent); }
+
+  .profile-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .profile-avatar .avatar-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 20px;
+    border-radius: 12px;
+  }
+
+  .profile-avatar:hover .avatar-overlay { opacity: 1; }
+
+  #photoInput { display: none; }
+
+  .profile-info { flex: 1; }
+  .profile-name { font-size: 18px; font-weight: 900; }
+  .profile-morph { font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+
+  .profile-dates {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .profile-date-item { }
+  .profile-date-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+  .profile-date-value { font-size: 13px; font-family: 'DM Mono', monospace; color: var(--text2); margin-top: 2px; }
+  .profile-date-value.highlight { color: var(--accent2); }
+
+  .profile-edit-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+  }
+
+  .profile-edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .form-row, .form-row.three { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .profile-card { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="snake-icon">🐍</div>
+    <div>
+      <h1>ボールパイソン<span>ケアログ</span></h1>
+      <p>給餌・脱皮・健康・体重の記録管理</p>
+    </div>
+  </header>
+
+  <!-- Hidden photo input -->
+  <input type="file" id="photoInput" accept="image/*">
+
+  <!-- Snake selector -->
+  <div class="snake-bar" id="snakeBar"></div>
+
+  <!-- Profile Card -->
+  <div class="profile-card" id="profileCard"></div>
+
+  <!-- Stats -->
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('feed')">🍖 給餌</button>
+    <button class="tab" onclick="switchTab('shed')">✨ 脱皮</button>
+    <button class="tab" onclick="switchTab('weight')">⚖️ 体重</button>
+    <button class="tab" onclick="switchTab('health')">🏥 健康</button>
+  </div>
+
+  <!-- FEED PANEL -->
+  <div class="panel active" id="panel-feed">
+    <div class="form-card">
+      <h3>給餌を記録</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" id="feed-date">
+        </div>
+        <div class="field">
+          <label>結果</label>
+          <select id="feed-result">
+            <option value="eat">✅ 食べた</option>
+            <option value="refused">❌ 拒否</option>
+            <option value="partial">⚡ 半分</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row three">
+        <div class="field">
+          <label>餌の種類</label>
+          <select id="feed-prey">
+            <option value="マウス冷凍">マウス（冷凍）</option>
+            <option value="マウス活き">マウス（活き）</option>
+            <option value="ラット冷凍">ラット（冷凍）</option>
+            <option value="ラット活き">ラット（活き）</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>サイズ</label>
+          <select id="feed-size">
+            <option value="ピンク">ピンク</option>
+            <option value="ホッパー">ホッパー</option>
+            <option value="アダルト">アダルト</option>
+            <option value="XL">XL</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>個数</label>
+          <input type="number" id="feed-count" value="1" min="1" max="10">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>メモ</label>
+          <textarea id="feed-note" placeholder="例：すぐ食いついた、ピンセット給餌…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addRecord('feed')">記録する</button>
+      </div>
+    </div>
+    <div class="records-list" id="list-feed"></div>
+  </div>
+
+  <!-- SHED PANEL -->
+  <div class="panel" id="panel-shed">
+    <div class="form-card">
+      <h3>脱皮を記録</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" id="shed-date">
+        </div>
+        <div class="field">
+          <label>状態</label>
+          <select id="shed-result">
+            <option value="complete">✅ 完全脱皮</option>
+            <option value="incomplete">⚠️ 不完全脱皮</option>
+            <option value="pre">👀 脱皮前兆</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>メモ</label>
+          <textarea id="shed-note" placeholder="例：目が青白くなった、水苔追加…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addRecord('shed')">記録する</button>
+      </div>
+    </div>
+    <div class="records-list" id="list-shed"></div>
+  </div>
+
+  <!-- WEIGHT PANEL -->
+  <div class="panel" id="panel-weight">
+    <div class="form-card">
+      <h3>体重を記録</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" id="weight-date">
+        </div>
+        <div class="field">
+          <label>体重 (g)</label>
+          <input type="number" id="weight-val" placeholder="例: 1250" min="1">
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>メモ</label>
+          <textarea id="weight-note" placeholder="例：脱皮後、給餌前に計測…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addRecord('weight')">記録する</button>
+      </div>
+    </div>
+    <div class="chart-area">
+      <h3>📈 体重推移</h3>
+      <canvas id="weightChart" height="200"></canvas>
+    </div>
+    <div class="records-list" id="list-weight"></div>
+  </div>
+
+  <!-- HEALTH PANEL -->
+  <div class="panel" id="panel-health">
+    <div class="form-card">
+      <h3>健康状態を記録</h3>
+      <div class="form-row">
+        <div class="field">
+          <label>日付</label>
+          <input type="date" id="health-date">
+        </div>
+        <div class="field">
+          <label>状態</label>
+          <select id="health-status">
+            <option value="good">💚 良好</option>
+            <option value="concern">💛 注意</option>
+            <option value="bad">❤️ 要受診</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>観察内容・症状</label>
+          <textarea id="health-note" placeholder="例：活発に動いている、目ヤニあり、呼吸音あり…"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addRecord('health')">記録する</button>
+      </div>
+    </div>
+    <div class="records-list" id="list-health"></div>
+  </div>
+</div>
+
+<!-- ADD SNAKE MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <h3>🐍 ヘビを追加</h3>
+    <div class="field" style="margin-bottom:12px">
+      <label>名前</label>
+      <input type="text" id="newSnakeName" placeholder="例：ムギ" maxlength="20">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>モルフ（任意）</label>
+      <input type="text" id="newSnakeMorph" placeholder="例：パイボール" maxlength="30">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>生年月日（任意）</label>
+      <input type="date" id="newSnakeBirth">
+    </div>
+    <div class="field">
+      <label>お迎え日（任意）</label>
+      <input type="date" id="newSnakeArrival">
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-ghost" onclick="document.getElementById('modalOverlay').classList.remove('open')">キャンセル</button>
+      <button class="btn btn-primary" onclick="addSnake()">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SNAKE MODAL -->
+<div class="modal-overlay" id="editModalOverlay" onclick="closeEditModal(event)">
+  <div class="modal">
+    <h3>✏️ プロフィール編集</h3>
+    <div class="field" style="margin-bottom:12px">
+      <label>名前</label>
+      <input type="text" id="editSnakeName" maxlength="20">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>モルフ（任意）</label>
+      <input type="text" id="editSnakeMorph" maxlength="30">
+    </div>
+    <div class="field" style="margin-bottom:12px">
+      <label>生年月日（任意）</label>
+      <input type="date" id="editSnakeBirth">
+    </div>
+    <div class="field">
+      <label>お迎え日（任意）</label>
+      <input type="date" id="editSnakeArrival">
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-ghost" onclick="document.getElementById('editModalOverlay').classList.remove('open')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveEditSnake()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('bpLog') || 'null') || {
+  snakes: [{ id: 's1', name: 'ムギ', morph: 'ノーマル' }],
+  currentSnake: 's1',
+  records: []
+};
+
+function save() { localStorage.setItem('bpLog', JSON.stringify(state)); }
+
+// ── DATE DEFAULTS ──────────────────────────────────────────────────
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+function initDates() {
+  ['feed-date','shed-date','weight-date','health-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = todayStr();
+  });
+}
+
+// ── SNAKES ─────────────────────────────────────────────────────────
+function renderSnakeBar() {
+  const bar = document.getElementById('snakeBar');
+  bar.innerHTML = state.snakes.map(s =>
+    `<button class="snake-chip ${s.id === state.currentSnake ? 'active' : ''}" onclick="selectSnake('${s.id}')">${s.name}</button>`
+  ).join('') + `<button class="add-snake-btn" onclick="document.getElementById('modalOverlay').classList.add('open')">＋ 追加</button>`;
+}
+
+function selectSnake(id) {
+  state.currentSnake = id;
+  save();
+  render();
+}
+
+function addSnake() {
+  const name = document.getElementById('newSnakeName').value.trim();
+  if (!name) return;
+  const morph = document.getElementById('newSnakeMorph').value.trim();
+  const birth = document.getElementById('newSnakeBirth').value;
+  const arrival = document.getElementById('newSnakeArrival').value;
+  const id = 's' + Date.now();
+  state.snakes.push({ id, name, morph, birth, arrival });
+  state.currentSnake = id;
+  save();
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.getElementById('newSnakeName').value = '';
+  document.getElementById('newSnakeMorph').value = '';
+  document.getElementById('newSnakeBirth').value = '';
+  document.getElementById('newSnakeArrival').value = '';
+  render();
+}
+
+function openEditModal() {
+  const s = state.snakes.find(s => s.id === state.currentSnake);
+  if (!s) return;
+  document.getElementById('editSnakeName').value = s.name || '';
+  document.getElementById('editSnakeMorph').value = s.morph || '';
+  document.getElementById('editSnakeBirth').value = s.birth || '';
+  document.getElementById('editSnakeArrival').value = s.arrival || '';
+  document.getElementById('editModalOverlay').classList.add('open');
+}
+
+function saveEditSnake() {
+  const s = state.snakes.find(s => s.id === state.currentSnake);
+  if (!s) return;
+  const name = document.getElementById('editSnakeName').value.trim();
+  if (!name) return;
+  s.name = name;
+  s.morph = document.getElementById('editSnakeMorph').value.trim();
+  s.birth = document.getElementById('editSnakeBirth').value;
+  s.arrival = document.getElementById('editSnakeArrival').value;
+  save();
+  document.getElementById('editModalOverlay').classList.remove('open');
+  render();
+}
+
+function closeEditModal(e) {
+  if (e.target === document.getElementById('editModalOverlay'))
+    document.getElementById('editModalOverlay').classList.remove('open');
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  const [y, m, d] = str.split('-');
+  return `${y}年${m}月${d}日`;
+}
+
+function calcAge(birthStr) {
+  if (!birthStr) return null;
+  const birth = new Date(birthStr);
+  const now = new Date();
+  let years = now.getFullYear() - birth.getFullYear();
+  let months = now.getMonth() - birth.getMonth();
+  if (months < 0) { years--; months += 12; }
+  if (years === 0) return `${months}ヶ月`;
+  return months > 0 ? `${years}歳${months}ヶ月` : `${years}歳`;
+}
+
+function calcDays(arrivalStr) {
+  if (!arrivalStr) return null;
+  const diff = Math.floor((new Date() - new Date(arrivalStr)) / 86400000);
+  if (diff < 0) return null;
+  return diff + '日目';
+}
+
+function uploadPhoto() {
+  const input = document.getElementById('photoInput');
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    // Warn if file is large
+    if (file.size > 2 * 1024 * 1024) {
+      if (!confirm('画像が2MBを超えています。\nストレージ容量が多く必要になりますが続けますか？')) return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const s = state.snakes.find(s => s.id === state.currentSnake);
+      if (!s) return;
+      s.photo = ev.target.result;
+      save();
+      renderProfileCard();
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  };
+  input.click();
+}
+
+function removePhoto() {
+  const s = state.snakes.find(s => s.id === state.currentSnake);
+  if (!s) return;
+  delete s.photo;
+  save();
+  renderProfileCard();
+}
+
+function renderProfileCard() {
+  const s = state.snakes.find(s => s.id === state.currentSnake);
+  if (!s) return;
+  const age = calcAge(s.birth);
+  const days = calcDays(s.arrival);
+  const avatarInner = s.photo
+    ? `<img src="${s.photo}" alt="${s.name}"><div class="avatar-overlay">📷</div>`
+    : `🐍<div class="avatar-overlay">📷</div>`;
+  document.getElementById('profileCard').innerHTML = `
+    <div class="profile-avatar" onclick="uploadPhoto()" title="写真を変更">${avatarInner}</div>
+    <div class="profile-info">
+      <div class="profile-name">${s.name}</div>
+      ${s.morph ? `<div class="profile-morph">${s.morph}</div>` : ''}
+      <div class="profile-dates">
+        <div class="profile-date-item">
+          <div class="profile-date-label">生年月日</div>
+          <div class="profile-date-value">${formatDate(s.birth)}${age ? `<span style="color:var(--accent);margin-left:8px;font-size:12px">${age}</span>` : ''}</div>
+        </div>
+        <div class="profile-date-item">
+          <div class="profile-date-label">お迎え日</div>
+          <div class="profile-date-value highlight">${formatDate(s.arrival)}${days ? `<span style="color:var(--accent2);margin-left:8px;font-size:12px">${days}</span>` : ''}</div>
+        </div>
+      </div>
+      ${s.photo ? `<button onclick="removePhoto()" style="margin-top:8px;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;font-family:inherit;padding:0" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'">🗑 写真を削除</button>` : `<div style="margin-top:6px;font-size:11px;color:var(--text3)">📷 アイコンをタップして写真を追加</div>`}
+    </div>
+    <button class="profile-edit-btn" onclick="openEditModal()">✏️ 編集</button>
+  `;
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ── RECORDS ────────────────────────────────────────────────────────
+function currentRecords() {
+  return state.records.filter(r => r.snakeId === state.currentSnake);
+}
+
+function addRecord(type) {
+  const r = { id: Date.now(), snakeId: state.currentSnake, type };
+
+  if (type === 'feed') {
+    r.date = document.getElementById('feed-date').value;
+    r.result = document.getElementById('feed-result').value;
+    r.prey = document.getElementById('feed-prey').value;
+    r.size = document.getElementById('feed-size').value;
+    r.count = document.getElementById('feed-count').value;
+    r.note = document.getElementById('feed-note').value;
+    document.getElementById('feed-note').value = '';
+  } else if (type === 'shed') {
+    r.date = document.getElementById('shed-date').value;
+    r.result = document.getElementById('shed-result').value;
+    r.note = document.getElementById('shed-note').value;
+    document.getElementById('shed-note').value = '';
+  } else if (type === 'weight') {
+    r.date = document.getElementById('weight-date').value;
+    r.value = parseFloat(document.getElementById('weight-val').value);
+    if (!r.value || r.value <= 0) { alert('体重を入力してください'); return; }
+    r.note = document.getElementById('weight-note').value;
+    document.getElementById('weight-val').value = '';
+    document.getElementById('weight-note').value = '';
+  } else if (type === 'health') {
+    r.date = document.getElementById('health-date').value;
+    r.status = document.getElementById('health-status').value;
+    r.note = document.getElementById('health-note').value;
+    document.getElementById('health-note').value = '';
+  }
+
+  state.records.unshift(r);
+  save();
+  render();
+}
+
+function deleteRecord(id) {
+  state.records = state.records.filter(r => r.id !== id);
+  save();
+  render();
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────
+function render() {
+  renderSnakeBar();
+  renderProfileCard();
+  renderStats();
+  renderList('feed');
+  renderList('shed');
+  renderList('weight');
+  renderList('health');
+  renderChart();
+}
+
+function renderStats() {
+  const recs = currentRecords();
+  const feeds = recs.filter(r => r.type === 'feed');
+  const eats = feeds.filter(r => r.result === 'eat').length;
+  const sheds = recs.filter(r => r.type === 'shed' && r.result === 'complete');
+  const weights = recs.filter(r => r.type === 'weight').sort((a,b) => a.date.localeCompare(b.date));
+  const lastWeight = weights.length ? weights[weights.length-1].value + 'g' : '—';
+
+  // Days since last feed
+  const lastFeed = feeds.length ? feeds[0].date : null;
+  let daysSince = '—';
+  if (lastFeed) {
+    const diff = Math.floor((new Date() - new Date(lastFeed)) / 86400000);
+    daysSince = diff + '日前';
+  }
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card green">
+      <div class="stat-label">給餌回数</div>
+      <div class="stat-value">${feeds.length}</div>
+      <div class="stat-sub">最終: ${daysSince}</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">食いつき率</div>
+      <div class="stat-value">${feeds.length ? Math.round(eats/feeds.length*100) : 0}%</div>
+      <div class="stat-sub">${eats} / ${feeds.length} 回</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">最新体重</div>
+      <div class="stat-value" style="font-size:20px">${lastWeight}</div>
+      <div class="stat-sub">${weights.length} 件記録</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">脱皮回数</div>
+      <div class="stat-value">${sheds.length}</div>
+      <div class="stat-sub">完全脱皮のみ</div>
+    </div>
+  `;
+}
+
+function renderList(type) {
+  const recs = currentRecords().filter(r => r.type === type);
+  const el = document.getElementById('list-' + type);
+  if (!recs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">${type==='feed'?'🍖':type==='shed'?'✨':type==='weight'?'⚖️':'🏥'}</div>まだ記録がありません</div>`;
+    return;
+  }
+  el.innerHTML = recs.map(r => recordHTML(r)).join('');
+}
+
+function recordHTML(r) {
+  let dot, title, detail;
+
+  if (r.type === 'feed') {
+    dot = r.result === 'eat' ? 'dot-feed' : r.result === 'refused' ? 'dot-refused' : 'dot-feed';
+    const badge = r.result === 'eat'
+      ? '<span class="badge badge-green">食べた</span>'
+      : r.result === 'refused'
+        ? '<span class="badge badge-red">拒否</span>'
+        : '<span class="badge badge-amber">半分</span>';
+    title = `${badge} ${r.prey} ${r.size} × ${r.count}`;
+    detail = r.note || '';
+  } else if (r.type === 'shed') {
+    dot = 'dot-shed';
+    const badge = r.result === 'complete'
+      ? '<span class="badge badge-purple">完全脱皮</span>'
+      : r.result === 'incomplete'
+        ? '<span class="badge badge-red">不完全</span>'
+        : '<span class="badge badge-amber">前兆</span>';
+    title = badge;
+    detail = r.note || '';
+  } else if (r.type === 'weight') {
+    dot = 'dot-weight';
+    title = `<span class="badge badge-blue">${r.value} g</span>`;
+    detail = r.note || '';
+  } else {
+    dot = 'dot-health';
+    const badge = r.status === 'good'
+      ? '<span class="badge badge-green">良好</span>'
+      : r.status === 'concern'
+        ? '<span class="badge badge-amber">注意</span>'
+        : '<span class="badge badge-red">要受診</span>';
+    title = badge;
+    detail = r.note || '';
+  }
+
+  return `
+    <div class="record-item">
+      <div class="record-dot ${dot}"></div>
+      <div class="record-main">
+        <div class="record-title">${title}</div>
+        ${detail ? `<div class="record-detail">${detail}</div>` : ''}
+      </div>
+      <div class="record-date">${r.date}</div>
+      <button class="record-delete" onclick="deleteRecord(${r.id})">✕</button>
+    </div>
+  `;
+}
+
+// ── CHART ──────────────────────────────────────────────────────────
+let chartInstance = null;
+
+function renderChart() {
+  const weights = currentRecords()
+    .filter(r => r.type === 'weight')
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+
+  if (!weights.length) {
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#4b5563';
+    ctx.font = '13px Zen Kaku Gothic New';
+    ctx.textAlign = 'center';
+    ctx.fillText('体重データがありません', ctx.canvas.width / 2, 80);
+    return;
+  }
+
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: weights.map(w => w.date),
+      datasets: [{
+        label: '体重 (g)',
+        data: weights.map(w => w.value),
+        borderColor: '#60a5fa',
+        backgroundColor: 'rgba(96,165,250,0.08)',
+        borderWidth: 2,
+        pointBackgroundColor: '#60a5fa',
+        pointRadius: 5,
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.parsed.y + ' g'
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8b949e', font: { family: 'DM Mono', size: 11 } },
+          grid: { color: '#2a3445' }
+        },
+        y: {
+          ticks: { color: '#8b949e', font: { family: 'DM Mono', size: 11 }, callback: v => v + 'g' },
+          grid: { color: '#2a3445' }
+        }
+      }
+    }
+  });
+}
+
+// ── TABS ───────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'weight') renderChart();
+}
+
+// ── INIT ───────────────────────────────────────────────────────────
+initDates();
+render();
+</script>
+</body>
+</html>
